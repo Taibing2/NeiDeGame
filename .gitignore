@@ -1,0 +1,8 @@
+# 只跟踪文本源文件 · Text sources only
+*
+!.gitignore
+!LICENSE
+!*.md
+!*.html
+!*.js
+!*.css

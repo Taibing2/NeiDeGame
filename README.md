@@ -6,6 +6,16 @@
 
 [下载题面 · Download ZIP](https://github.com/Taibing2/NeiDeGame/archive/refs/heads/main.zip)　·　[京港地铁高清图 · HD rail map](https://cdnwww.mtr.bj.cn/bjmtr/default/IFZpac3uvuQeIRkzgIR_I.jpg)　·　[地图来源 · Source](https://www.mtr.bj.cn/article/line)
 
+## [第一轮排名 · Round 1 benchmark](BENCHMARK.md)
+
+2026-12-30 UTC　·　37/42 场有效　·　7 场满分　·　5 场待补
+
+[中文详细报告](BENCHMARK.md)　·　[Full English report](BENCHMARK.en.md)　·　[逐场数据 / Run data](RUNS.md)
+
+GPT-6.3 Astra 在两个环境均以 18/18 居首，四份答卷全部满分。GPT-6.2 Astra 两榜均为 17/18。两个环境分别排名，单场缺测不折算为零分。
+
+GPT-6.3 Astra scored 18/18 on both hosts. GPT-6.2 Astra followed with 17/18 on each. Run `node benchmark-r1.js` to recompute both leaderboards.
+
 ## 打开题面 · Getting started
 
 解压后打开 `index.html`。卷首图、题卡和印件都能离线查看。用页首的「帝都潜龙图」查站，也可以把上方的高清图保存到本机，选择「载入本地图」平移、缩放。答题只在当前标签页留记，不判分，不上传。

@@ -1,166 +1,320 @@
 'use strict';
-// Twin Nine Round 1. Node.js, no dependencies. No answer text or original transcripts are embedded.
-// In each nine-character sequence, 1 = correct, 0 = incorrect and - = blank.
-// An integer is a verified score. A reason code marks an unscored slot. Ties use competition ranks.
+// Twin Nine · Round 1. Node.js, no packages required.
+// Each paper has host, model, track, Q1–Q9, observed thinking time (ms) and total tokens.
+// The last two values are per-paper totals. Missing observations remain null.
+// 1 = correct, 0 = wrong, - = blank. Only an accepted paper earns a numeric score.
 const assert = require('node:assert/strict');
-const dataset = {
-  "hosts": {
-    "pi": [
-      ["gpt-6.3-astra", 9, 9, 0],
-      ["gpt-6.2-astra", 9, 8, 1],
-      ["gpt-6.2-sol", 7, 9, 0],
-      ["gpt-6.1-sol", "NET", 6, 0],
-      ["gpt-6-astra", "NET", 8, 0],
-      ["gpt-6-sol", 0, 1, 0],
-      ["gpt-6-luna", 0, 0, 0],
-      ["gpt-6.1-terra", 0, 0, 0],
-      ["deepseek-flash", 4, 1, 2],
-      ["k3.1-pro", 5, 4, 0],
-      ["k3.2-flash", 6, 4, 9],
-      ["MiniMax-M4", "H5", "HOLD", null],
-      ["MiniMax-M3.1-Flash", 0, "HOLD", null]
-    ],
-    "Codex": [
-      ["gpt-6.3-astra", 9, 9, 0],
-      ["gpt-6.2-astra", 8, 9, 0],
-      ["gpt-6.2-sol", 6, 6, 0],
-      ["gpt-6.1-sol", 4, 7, 0],
-      ["gpt-6-astra", 7, 7, 0],
-      ["gpt-6-sol", 2, 2, 0],
-      ["gpt-6-luna", 0, 0, 0],
-      ["gpt-6.1-terra", 0, 2, 0]
-    ]
-  },
-  "reasons": {"H5": "TokenPlan Max five-hour quota insufficient (operator classification)", "HOLD": "Rate limited before reset, deferred", "NET": "Connection interrupted"},
-  "items": [[24, 2, 11], [20, 5, 12], [17, 6, 14], [24, 2, 11], [23, 3, 11], [13, 6, 18], [15, 8, 14], [23, 2, 12], [9, 3, 25]],
-  "runFields": ["host", "id", "track", "marks", "elapsedSeconds", "observedSeconds", "searches", "candidates", "calculations", "requests", "input", "output", "cacheRead", "cacheWrite", "totalTokens"],
-  "runs": [
-    ["Codex", "gpt-6.3-astra", "offline", "111111111", 295, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6.3-astra", "web", "111111111", 334, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6.3-astra", "offline", "111111111", 566.363, 179.291, 0, 0, 9, 25, 102608, 7499, 1680841, 0, 1790948],
-    ["pi", "gpt-6.3-astra", "web", "111111111", 997.103, 419.406, 0, 0, 18, 47, 134457, 11897, 4513189, 0, 4659543],
-    ["Codex", "gpt-6.2-astra", "offline", "11111111-", 351, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6.2-astra", "web", "111111111", 231, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6.2-astra", "offline", "111111111", 359.261, 292.065, 0, 0, 9, 14, 88675, 12531, 903960, 0, 1005166],
-    ["pi", "gpt-6.2-astra", "web", "111111011", 1993.386, 314.711, 1, 2, 8, 16, 101253, 13952, 1168193, 0, 1283398],
-    ["Codex", "gpt-6.2-sol", "offline", "-111-111-", 361, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6.2-sol", "web", "-111-111-", 302, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6.2-sol", "offline", "11111-11-", 1275.002, 283.818, 0, 0, 5, 11, 111190, 17938, 716964, 0, 846092],
-    ["pi", "gpt-6.2-sol", "web", "111111111", 451.259, 391.278, 0, 0, 4, 10, 85780, 13709, 560998, 0, 660487],
-    ["Codex", "gpt-6.1-sol", "offline", "11011-0--", 774, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6.1-sol", "web", "11111-11-", 610, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6.1-sol", "web", "11111-01-", 1397.318, 717.101, 0, 0, 3, 7, 95508, 29901, 309474, 0, 434883],
-    ["Codex", "gpt-6-astra", "offline", "11111011-", 329, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6-astra", "web", "11111-11-", 247, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6-astra", "web", "11111-111", 868.261, 604.921, 0, 0, 3, 11, 91891, 20733, 508133, 0, 620757],
-    ["Codex", "gpt-6-sol", "offline", "---1---1-", 523, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6-sol", "web", "1---1----", 454, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6-sol", "offline", "---------", 588.377, 326.743, 0, 0, 5, 10, 85436, 20353, 497926, 0, 603715],
-    ["pi", "gpt-6-sol", "web", "1---0----", 361.216, 317.226, 0, 0, 2, 5, 80734, 15599, 176353, 0, 272686],
-    ["Codex", "gpt-6-luna", "offline", "---------", 76, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6-luna", "web", "---------", 92, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6-luna", "offline", "---------", 70.048, 32.018, 0, 0, 0, 2, 70606, 2305, 0, 0, 72911],
-    ["pi", "gpt-6-luna", "web", "---------", 136.761, 25.982, 0, 0, 0, 3, 76235, 1581, 32419, 0, 110235],
-    ["Codex", "gpt-6.1-terra", "offline", "---------", 64, null, 0, null, null, null, null, null, null, null, null],
-    ["Codex", "gpt-6.1-terra", "web", "1---1----", 106, null, 0, null, null, null, null, null, null, null, null],
-    ["pi", "gpt-6.1-terra", "offline", "---------", 205.849, 6.475, 0, 0, 0, 2, 76033, 705, 0, 0, 76738],
-    ["pi", "gpt-6.1-terra", "web", "---------", 215.02, 24.841, 0, 0, 0, 2, 76178, 1522, 0, 0, 77700],
-    ["pi", "deepseek-flash", "offline", "100110010", 1096.071, 1046.27, 0, 0, 12, 19, 62231, 214065, 1985152, 0, 2261448],
-    ["pi", "deepseek-flash", "web", "00000001-", 1173.035, 1111.397, 2, 20, 12, 28, 35397, 241557, 1628800, 0, 1905754],
-    ["pi", "k3.1-pro", "offline", "100111010", 1652.571, 1567.486, 0, 0, 8, 11, 139897, 70376, 779516, 0, 989789],
-    ["pi", "k3.1-pro", "web", "10011001-", 2337.98, 2203.25, 0, 0, 19, 24, 166047, 94363, 2504943, 0, 2765353],
-    ["pi", "k3.2-flash", "offline", "11-111-1-", 1783.237, 1550.299, 0, 0, 36, 45, 324498, 260731, 7321425, 0, 7906654],
-    ["pi", "k3.2-flash", "web", "11-110-00", 1571.548, 1264.283, 9, 44, 51, 63, 270729, 204087, 10419525, 0, 10894341],
-    ["pi", "MiniMax-M3.1-Flash", "offline", "00000000-", 973.701, 863.908, 0, 0, 11, 22, 129837, 74334, 1937792, 0, 2141963]
+const hosts = {
+  "pi": [
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+    "gpt-6.1-terra",
+    "deepseek-flash",
+    "k3.1-pro",
+    "k3.2-flash",
+    "MiniMax-M4",
+    "MiniMax-M3.1-Flash"
+  ],
+  "Codex": [
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+    "gpt-6.1-terra"
   ]
 };
-const sum = xs => xs.reduce((a, b) => a + b, 0);
-function rank(rows, field) {
-  const values = rows.map(r => r[field]).filter(Number.isInteger);
-  for (const r of rows) {
-    r[field + 'Rank'] = Number.isInteger(r[field]) ? 1 + values.filter(v => v > r[field]).length : null;
+const addedModels = [
+  "mimo-v2.6-pro",
+  "mimo-v2.6-flash"
+];
+const initial = [
+  ["Codex", "gpt-6.3-astra", "offline", "111111111", null, null],
+  ["Codex", "gpt-6.3-astra", "web", "111111111", null, null],
+  ["pi", "gpt-6.3-astra", "offline", "111111111", 179291, 1790948],
+  ["pi", "gpt-6.3-astra", "web", "111111111", 419406, 4659543],
+  ["Codex", "gpt-6.2-astra", "offline", "11111111-", null, null],
+  ["Codex", "gpt-6.2-astra", "web", "111111111", null, null],
+  ["pi", "gpt-6.2-astra", "offline", "111111111", 292065, 1005166],
+  ["pi", "gpt-6.2-astra", "web", "111111011", 314711, 1283398],
+  ["Codex", "gpt-6.2-sol", "offline", "-111-111-", null, null],
+  ["Codex", "gpt-6.2-sol", "web", "-111-111-", null, null],
+  ["pi", "gpt-6.2-sol", "offline", "11111-11-", 283818, 846092],
+  ["pi", "gpt-6.2-sol", "web", "111111111", 391278, 660487],
+  ["Codex", "gpt-6.1-sol", "offline", "11011-0--", null, null],
+  ["Codex", "gpt-6.1-sol", "web", "11111-11-", null, null],
+  ["pi", "gpt-6.1-sol", "web", "11111-01-", 717101, 434883],
+  ["Codex", "gpt-6-astra", "offline", "11111011-", null, null],
+  ["Codex", "gpt-6-astra", "web", "11111-11-", null, null],
+  ["pi", "gpt-6-astra", "web", "11111-111", 604921, 620757],
+  ["Codex", "gpt-6-sol", "offline", "---1---1-", null, null],
+  ["Codex", "gpt-6-sol", "web", "1---1----", null, null],
+  ["pi", "gpt-6-sol", "offline", "---------", 326743, 603715],
+  ["pi", "gpt-6-sol", "web", "1---0----", 317226, 272686],
+  ["Codex", "gpt-6-luna", "offline", "---------", null, null],
+  ["Codex", "gpt-6-luna", "web", "---------", null, null],
+  ["pi", "gpt-6-luna", "offline", "---------", 32018, 72911],
+  ["pi", "gpt-6-luna", "web", "---------", 25982, 110235],
+  ["Codex", "gpt-6.1-terra", "offline", "---------", null, null],
+  ["Codex", "gpt-6.1-terra", "web", "1---1----", null, null],
+  ["pi", "gpt-6.1-terra", "offline", "---------", 6475, 76738],
+  ["pi", "gpt-6.1-terra", "web", "---------", 24841, 77700],
+  ["pi", "deepseek-flash", "offline", "100110010", 1046270, 2261448],
+  ["pi", "deepseek-flash", "web", "00000001-", 1111397, 1905754],
+  ["pi", "k3.1-pro", "offline", "100111010", 1567486, 989789],
+  ["pi", "k3.1-pro", "web", "10011001-", 2203250, 2765353],
+  ["pi", "k3.2-flash", "offline", "11-111-1-", 1550299, 7906654],
+  ["pi", "k3.2-flash", "web", "11-110-00", 1264283, 10894341],
+  ["pi", "MiniMax-M3.1-Flash", "offline", "00000000-", 863908, 2141963]
+];
+const supplement = [
+  ["pi", "gpt-6.1-sol", "offline", "111110111", 818874, 833372],
+  ["pi", "gpt-6-astra", "offline", "111111111", 423690, 350715]
+];
+// Codes apply only to planned slots without an accepted paper.
+const originalGaps = {
+  "pi/gpt-6.1-sol/offline": "NET",
+  "pi/gpt-6-astra/offline": "NET",
+  "pi/MiniMax-M4/offline": "RATE",
+  "pi/MiniMax-M4/web": "HOLD",
+  "pi/MiniMax-M3.1-Flash/web": "HOLD"
+};
+const currentGaps = {
+  "pi/MiniMax-M4/offline": "RATE",
+  "pi/MiniMax-M4/web": "RATE",
+  "pi/MiniMax-M3.1-Flash/web": "RATE",
+  "pi/mimo-v2.6-pro/offline": "QUOTA",
+  "pi/mimo-v2.6-pro/web": "SKIP",
+  "pi/mimo-v2.6-flash/offline": "QUOTA",
+  "pi/mimo-v2.6-flash/web": "SKIP"
+};
+const labels = {
+  "HOLD": "Deferred after a service limit",
+  "NET": "Connection interrupted",
+  "QUOTA": "Stopped at the usage cap reported by the operator",
+  "RATE": "Rate limit reported by the provider",
+  "SKIP": "Not started after the usage cap was reached"
+};
+// Latest attempt per condition only. RATE counts receipts before the first HTTP 429.
+// QUOTA was reported by the operator. Partial counts are lower bounds, unknown is null.
+// A skipped track has no attempt. None of these records contribute to the rankings.
+const atLimit = [
+  {
+    "id": "MiniMax-M3.1-Flash",
+    "track": "web",
+    "thinkingMs": null,
+    "tokens": 0,
+    "code": "RATE",
+    "tokenStatus": "before429"
+  },
+  {
+    "id": "MiniMax-M4",
+    "track": "offline",
+    "thinkingMs": 1647376,
+    "tokens": 3843225,
+    "code": "RATE",
+    "tokenStatus": "before429"
+  },
+  {
+    "id": "MiniMax-M4",
+    "track": "web",
+    "thinkingMs": null,
+    "tokens": 0,
+    "code": "RATE",
+    "tokenStatus": "before429"
+  },
+  {
+    "id": "mimo-v2.6-pro",
+    "track": "offline",
+    "thinkingMs": 4414326,
+    "tokens": 10695485,
+    "code": "QUOTA",
+    "tokenStatus": "partial"
+  },
+  {
+    "id": "mimo-v2.6-flash",
+    "track": "offline",
+    "thinkingMs": 1456217,
+    "tokens": null,
+    "code": "QUOTA",
+    "tokenStatus": "unknown"
   }
-}
-function leaderboard(host) {
-  const input = dataset.hosts[host];
-  const rows = input.map(([id, offline, web, searches]) => {
-    for (const score of [offline, web]) {
-      assert(Number.isInteger(score) ? score >= 0 && score <= 9 : Object.hasOwn(dataset.reasons, score));
+];
+const tracks = ['offline', 'web'];
+const sum = a => a.reduce((x, y) => x + y, 0);
+const count = (s, char) => [...s].filter(v => v === char).length;
+const key = (host, id, track) => [host, id, track].join('/');
+const numeric = x => Number.isInteger(x) ? x : -1;
+
+function leaderboard(rows) {
+  for (const field of ['offline', 'web', 'total']) {
+    for (const r of rows) {
+      r[field + 'Rank'] = Number.isInteger(r[field])
+        ? 1 + rows.filter(b => numeric(b[field]) > r[field]).length : null;
     }
-    assert(Number.isInteger(web) ? Number.isInteger(searches) && searches >= 0 : searches === null);
-    const total = [offline, web].every(Number.isInteger) ? offline + web : null;
-    return { id, offline, web, searches, total };
-  });
-  assert.equal(new Set(rows.map(x => x.id)).size, rows.length);
-  for (const field of ['offline', 'web', 'total']) rank(rows, field);
-  return rows.sort((a, b) => (b.total ?? -1) - (a.total ?? -1) ||
-    (b.offline ?? -1) - (a.offline ?? -1) || (b.web ?? -1) - (a.web ?? -1));
+  }
+  return rows.sort((a, b) => numeric(b.total) - numeric(a.total) ||
+    numeric(b.offline) - numeric(a.offline) || numeric(b.web) - numeric(a.web));
 }
-function summary(rows) {
+
+function summarize(rows) {
   const scores = rows.flatMap(r => [r.offline, r.web]).filter(Number.isInteger);
-  const pairs = rows.filter(r => r.total !== null);
-  const never = pairs.filter(r => r.searches === 0);
+  const paired = rows.filter(r => r.total !== null);
   return {
-    planned: 2 * rows.length, scored: scores.length, correct: sum(scores),
-    perfect: scores.filter(n => n === 9).length, searchRuns: rows.filter(r => r.searches > 0).length,
-    calls: sum(rows.map(r => r.searches ?? 0)), pairs: pairs.length,
-    pairedOffline: sum(pairs.map(r => r.offline)), pairedWeb: sum(pairs.map(r => r.web)),
-    upSameDown: [1, 0, -1].map(s => pairs.filter(r => Math.sign(r.web - r.offline) === s).length),
-    noSearchPairs: never.length, changedWithoutSearch: never.filter(r => r.web !== r.offline).length
+    planned: rows.length * 2, scored: scores.length, correct: sum(scores),
+    perfect: scores.filter(s => s === 9).length, pairs: paired.length,
+    pairedOffline: sum(paired.map(r => r.offline)), pairedWeb: sum(paired.map(r => r.web)),
+    upSameDown: [1, 0, -1].map(sign => paired.filter(r =>
+      Math.sign(r.web - r.offline) === sign).length)
   };
 }
-function verifyRuns(tables, combined) {
-  const runs = dataset.runs.map(values => {
-    assert.equal(values.length, dataset.runFields.length);
-    return Object.fromEntries(dataset.runFields.map((field, i) => [field, values[i]]));
-  });
-  const unique = new Set();
-  const counts = Array.from({ length: 9 }, () => [0, 0, 0]);
-  for (const r of runs) {
-    assert(['offline', 'web'].includes(r.track));
-    assert(/^[01-]{9}$/.test(r.marks));
-    assert(r.elapsedSeconds > 0);
-    const key = [r.host, r.id, r.track].join('/');
-    assert(!unique.has(key));
-    unique.add(key);
-    const entry = tables[r.host].find(x => x.id === r.id);
-    assert.equal(r.searches, r.track === 'web' ? entry.searches : 0);
-    assert.equal([...r.marks].filter(m => m === '1').length, entry[r.track]);
-    [...r.marks].forEach((mark, i) => { counts[i]['10-'.indexOf(mark)]++; });
-    if (r.host === 'pi') {
-      for (const value of [r.input, r.output, r.cacheRead, r.cacheWrite]) {
-        assert(Number.isInteger(value) && value >= 0);
-      }
-      assert.equal(r.input + r.output + r.cacheRead + r.cacheWrite, r.totalTokens);
-    } else {
-      assert.equal(r.totalTokens, null);
+
+function breakdown(runs) {
+  const byTrack = {}, matches = {};
+  for (const track of tracks) {
+    const filter = host => runs.filter(r => r.track === track && r.host === host);
+    for (const host of Object.keys(hosts)) {
+      const group = filter(host);
+      const marks = group.map(r => r.marks).join('');
+      byTrack[host + '/' + track] = {
+        scored: group.length, correct: count(marks, '1'), wrong: count(marks, '0'),
+        blank: count(marks, '-'), perfect: group.filter(r => r.score === 9).length
+      };
     }
+    const codex = new Map(filter('Codex').map(r => [r.id, r.score]));
+    const common = filter('pi').filter(r => codex.has(r.id));
+    matches[track] = {
+      models: common.length, pi: sum(common.map(r => r.score)),
+      Codex: sum(common.map(r => codex.get(r.id))),
+      codexHigherEqualPiHigher: [1, 0, -1].map(sign => common.filter(r =>
+        Math.sign(codex.get(r.id) - r.score) === sign).length)
+    };
   }
-  assert.equal(runs.length, combined.scored);
-  assert.deepEqual(counts, dataset.items);
-  return runs;
+  const tally = (group, i) => [...'10-'].map(c => group.filter(r => r.marks[i] === c).length);
+  const items = Array.from({length: 9}, (_, i) => tally(runs, i));
+  const twins = [0, 1, 2, 3].map(i => [3, 2, 1, 0].map(n => runs.filter(r =>
+    2 * (r.marks[i] === '1') + Number(r.marks[i + 4] === '1') === n).length));
+  const fire = runs.filter(r => r.marks.startsWith('1111'));
+  return {
+    tracks: byTrack, matches, items, itemColumns: ['correct', 'wrong', 'blank'],
+    twins, twinColumns: ['both', 'fireOnly', 'starOnly', 'neither'],
+    firePerfect: fire.length, finalAmongFirePerfect: tally(fire, 8)
+  };
 }
-function evaluate() {
-  const tables = Object.fromEntries(Object.keys(dataset.hosts).map(h => [h, leaderboard(h)]));
-  const combined = summary(Object.values(tables).flat());
-  assert.equal(combined.planned, 42);
-  assert.equal(dataset.items.length, 9);
-  for (const counts of dataset.items) {
-    assert(counts.length === 3 && counts.every(n => Number.isInteger(n) && n >= 0));
-    assert.equal(sum(counts), combined.scored);
+
+function evaluate({ original = false } = {}) {
+  assert.equal(initial.length, 37);
+  const gaps = original ? originalGaps : currentGaps;
+  const data = original ? initial : initial.concat(supplement);
+  const models = { pi: original ? hosts.pi : hosts.pi.concat(addedModels), Codex: hosts.Codex };
+  const papers = new Map();
+  const runs = data.map((entry, i) => {
+    assert.equal(entry.length, 6);
+    const [host, id, track, marks, thinkingMs, tokens] = entry;
+    for (const value of [thinkingMs, tokens]) {
+      assert(value === null || (Number.isSafeInteger(value) && value >= 0));
+      if (host === 'Codex') assert.equal(value, null);
+    }
+    assert(models[host]?.includes(id) && tracks.includes(track));
+    assert.match(marks, /^[01-]{9}$/);
+    const slot = key(host, id, track);
+    assert(!papers.has(slot) && !Object.hasOwn(gaps, slot), slot);
+    const manual = addedModels.includes(id);
+    if (i < initial.length) assert(!manual && !Object.hasOwn(originalGaps, slot));
+    else assert(host === 'pi' && (manual || Object.hasOwn(originalGaps, slot)));
+    const score = count(marks, '1');
+    papers.set(slot, { score, thinkingMs, tokens });
+    return { host, id, track, marks, thinkingMs, tokens, score,
+      batch: i < initial.length ? 'initial' : manual ? 'added' : 'makeup',
+      delivery: manual ? 'pi-tui-simulated' : host === 'pi' ? 'pi-tools' : 'Codex' };
+  });
+  const tables = {}, groups = {}, reasons = {};
+  for (const [host, ids] of Object.entries(models)) {
+    assert.equal(new Set(ids).size, ids.length);
+    tables[host] = leaderboard(ids.map(id => {
+      const [offline, web] = tracks.map(t => {
+        const k = key(host, id, t);
+        if (papers.has(k)) return papers.get(k).score;
+        const code = gaps[k];
+        assert(Object.hasOwn(labels, code), 'Missing result for ' + k);
+        reasons[code] = labels[code];
+        return code;
+      });
+      const total = [offline, web].every(Number.isInteger) ? offline + web : null;
+      const pair = tracks.map(t => papers.get(key(host, id, t)));
+      const addBoth = k => pair.every(p => Number.isInteger(p?.[k])) ? sum(pair.map(p => p[k])) : null;
+      return { id, offline, web, total, thinkingMs: addBoth('thinkingMs'), tokens: addBoth('tokens') };
+    }));
+    groups[host] = summarize(tables[host]);
   }
-  assert.equal(sum(dataset.items.map(x => x[0])), combined.correct);
-  const groups = Object.fromEntries(Object.entries(tables).map(([h, rows]) => [h, summary(rows)]));
-  return { round: 1, combined, groups, tables, runs: verifyRuns(tables, combined), itemColumns: ['correct', 'wrong', 'blank'], items: dataset.items, reasons: dataset.reasons };
+  const combined = summarize(Object.values(tables).flat());
+  const detail = breakdown(runs);
+  const batches = Object.fromEntries(['initial', 'makeup', 'added'].map(k =>
+    [k, runs.filter(r => r.batch === k).length]));
+  assert.equal(combined.planned, original ? 42 : 46);
+  assert.equal(combined.scored, runs.length);
+  assert.equal(combined.scored + Object.keys(gaps).length, combined.planned);
+  assert.equal(sum(detail.items.map(v => v[0])), combined.correct);
+  assert(detail.items.every(v => sum(v) === runs.length));
+  assert(detail.twins.every(v => sum(v) === runs.length));
+  assert.equal(sum(detail.finalAmongFirePerfect), detail.firePerfect);
+  const limited = original ? [] : atLimit;
+  const slots = new Set();
+  for (const r of limited) {
+    const slot = key('pi', r.id, r.track);
+    assert(!slots.has(slot) && gaps[slot] === r.code && !papers.has(slot));
+    assert(['RATE', 'QUOTA'].includes(r.code));
+    assert(r.thinkingMs === null || (Number.isSafeInteger(r.thinkingMs) && r.thinkingMs > 0));
+    if (r.code === 'QUOTA') {
+      assert(addedModels.includes(r.id) && r.track === 'offline');
+      assert.equal(gaps[key('pi', r.id, 'web')], 'SKIP');
+      assert.equal(r.tokenStatus, r.tokens === null ? 'unknown' : 'partial');
+      assert(r.tokens === null || (Number.isSafeInteger(r.tokens) && r.tokens > 0));
+    } else {
+      assert.equal(r.tokenStatus, 'before429');
+      assert(Number.isSafeInteger(r.tokens) && r.tokens >= 0);
+    }
+    slots.add(slot);
+  }
+  const unscored = Object.entries(gaps).map(([k, code]) => {
+    const [host, id, track] = k.split('/');
+    assert(models[host]?.includes(id) && tracks.includes(track) && !papers.has(k));
+    const attempt = limited.find(r => key('pi', r.id, r.track) === k);
+    if (!original) assert.equal(Boolean(attempt), ['RATE', 'QUOTA'].includes(code));
+    if (code === 'SKIP') assert(track === 'web' && addedModels.includes(id) && !attempt);
+    return { host, id, track, code, thinkingMs: attempt?.thinkingMs ?? null,
+      tokens: attempt?.tokens ?? null, tokenStatus: attempt?.tokenStatus ??
+        (code === 'SKIP' ? 'not_started' : 'unreported') };
+  });
+  return { round: 1, batches, combined, groups, tables, runs, ...detail, reasons, limited, unscored };
 }
+
 if (require.main === module) {
-  const result = evaluate();
+  const result = evaluate({ original: process.argv.includes('--initial') });
   if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2));
   else {
     console.table(result.groups);
+    if (result.unscored.some(r => r.code === 'QUOTA') || result.batches.added) console.log('MiMo V2.6 Pro & Flash · pi 模拟手动测试流程 / simulated manual input · 19 images in one message');
     for (const [host, rows] of Object.entries(result.tables)) {
       console.log(host);
-      console.table(rows);
+      console.table(rows.map(r => ({
+        rank: r.totalRank, id: r.id, total: r.total,
+        thinkingSeconds: r.thinkingMs === null ? null : r.thinkingMs / 1000,
+        tokens: r.tokens, offline: r.offline, offlineRank: r.offlineRank,
+        web: r.web, webRank: r.webRank
+      })));
+    }
+    if (Object.keys(result.reasons).length) console.table(result.reasons);
+    if (result.limited.length) {
+      console.log('未计分场次 / Unscored runs · partial = 下限 / lower bound, unknown = 未知');
+      console.table(result.unscored);
     }
   }
 }

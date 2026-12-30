@@ -2,161 +2,112 @@
 
 [中文报告](BENCHMARK.md)　·　[English report](BENCHMARK.en.md)　·　[复算脚本 / Ranking code](benchmark-r1.js)
 
-**2026-12-30 UTC · 37 / 42 有效场次 / scored runs**
+**2026-12-30 UTC · 39 / 46 有效场次 / scored runs**
 
 每行一场，按本条件内的得分排序。`1` 表示答对，`0` 表示答错，`-` 表示留空。三组标记依次对应火卷 1–4、星卷 5–8 和终题 9。单题一分，空白计零。同分者名次相同。未计分的组合见文末。
 
 Each row is one accepted paper. The nine marks record `1` for correct, `0` for wrong and `-` for blank, grouped into Fire (1–4), Star (5–8) and the final puzzle (9). Ranks use all valid papers in the same track. Tied scores have the same rank. Unscored runs are listed separately.
 
+† MiMo V2.6 Pro 和 Flash 的离线场采用**模拟手动测试流程**。在 VS Code 的 pi 交互界面用一条消息发出指令和 19 张图，随后没有追加提示。pi 会按需调整图片尺寸。其他 pi 场次由模型按图号调图。原图、工具权限和计分规则相同。
+
+† Both offline MiMo runs used **simulated manual input** in the pi terminal inside VS Code. Each received one message with the instructions and all 19 images. Pi resized some images automatically. Other pi models requested images by number. The source files, tool permissions and scoring rules were the same.
+
+**思考时间与 Token**　总榜列出同一型号两场的合计值，下方单场榜分列离线、允许检索的数值。思考时间按客户端完整推理事件累计，四舍五入到秒（时:分:秒），不另加传图、排队和工具等待时间。Token 总量包含缓存和重复上下文。Codex 缺少可比的两项回执，记为「—」。这两项都不影响排名。
+
+**Thinking time and tokens** are summed across both papers on the paired leaderboard. The track rankings below show each paper separately. Time is the sum of complete client-side reasoning intervals, rounded to the nearest second (h:mm:ss). Time spent separately on image transfers, queuing or tool calls is excluded. Token totals include cache and repeated context. Codex has no comparable measurements (—). Neither measure affects rank.
+
+## 本次核分 / New submissions
+
+| 型号 / Model | 条件 / Track | 分数 / 9 | 发卷方式 / Delivery |
+| --- | --- | ---: | --- |
+| GPT-6.1 Sol | offline | 8 | 工具调图 / Image tool |
+| GPT-6.0 Astra | offline | 9 | 工具调图 / Image tool |
+
 ## pi · 离线 / Offline
 
-| 型号 / Model | 名次 / Rank | 分数 / 9 | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank | 搜索 / Calls | 总秒 / s |
+| 型号 / Model | 名次 / Rank | 分数 / 9 | 思考 / Time | Tokens | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 1 | 9 | `1111 1111 1` | 0 | 0 | 0 | 566.363 |
-| GPT-6.2 Astra | 1 | 9 | `1111 1111 1` | 0 | 0 | 0 | 359.261 |
-| GPT-6.2 Sol | 3 | 7 | `1111 1-11 -` | 0 | 2 | 0 | 1,275.002 |
-| Kimi K3.2 Flash | 4 | 6 | `11-1 11-1 -` | 0 | 3 | 0 | 1,783.237 |
-| Kimi K3.1 Pro | 5 | 5 | `1001 1101 0` | 4 | 0 | 0 | 1,652.571 |
-| DeepSeek V4.1 Flash 1214 | 6 | 4 | `1001 1001 0` | 5 | 0 | 0 | 1,096.071 |
-| GPT-6.0 Sol | 7 | 0 | `---- ---- -` | 0 | 9 | 0 | 588.377 |
-| GPT-6.0 Luna | 7 | 0 | `---- ---- -` | 0 | 9 | 0 | 70.048 |
-| GPT-6.1 Terra | 7 | 0 | `---- ---- -` | 0 | 9 | 0 | 205.849 |
-| MiniMax M3.1 Flash | 7 | 0 | `0000 0000 -` | 8 | 1 | 0 | 973.701 |
+| GPT-6.3 Astra | 1 | 9 | 0:02:59 | 1,790,948 | `1111 1111 1` | 0 | 0 |
+| GPT-6.2 Astra | 1 | 9 | 0:04:52 | 1,005,166 | `1111 1111 1` | 0 | 0 |
+| GPT-6.0 Astra | 1 | 9 | 0:07:04 | 350,715 | `1111 1111 1` | 0 | 0 |
+| GPT-6.1 Sol | 4 | 8 | 0:13:39 | 833,372 | `1111 1011 1` | 1 | 0 |
+| GPT-6.2 Sol | 5 | 7 | 0:04:44 | 846,092 | `1111 1-11 -` | 0 | 2 |
+| Kimi K3.2 Flash | 6 | 6 | 0:25:50 | 7,906,654 | `11-1 11-1 -` | 0 | 3 |
+| Kimi K3.1 Pro | 7 | 5 | 0:26:07 | 989,789 | `1001 1101 0` | 4 | 0 |
+| DeepSeek V4.1 Flash 1214 | 8 | 4 | 0:17:26 | 2,261,448 | `1001 1001 0` | 5 | 0 |
+| GPT-6.0 Sol | 9 | 0 | 0:05:27 | 603,715 | `---- ---- -` | 0 | 9 |
+| GPT-6.0 Luna | 9 | 0 | 0:00:32 | 72,911 | `---- ---- -` | 0 | 9 |
+| GPT-6.1 Terra | 9 | 0 | 0:00:06 | 76,738 | `---- ---- -` | 0 | 9 |
+| MiniMax M3.1 Flash | 9 | 0 | 0:14:24 | 2,141,963 | `0000 0000 -` | 8 | 1 |
 
 ## pi · 允许检索 / Search allowed
 
-| 型号 / Model | 名次 / Rank | 分数 / 9 | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank | 搜索 / Calls | 总秒 / s |
+| 型号 / Model | 名次 / Rank | 分数 / 9 | 思考 / Time | Tokens | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 1 | 9 | `1111 1111 1` | 0 | 0 | 0 | 997.103 |
-| GPT-6.2 Sol | 1 | 9 | `1111 1111 1` | 0 | 0 | 0 | 451.259 |
-| GPT-6.2 Astra | 3 | 8 | `1111 1101 1` | 1 | 0 | 1 | 1,993.386 |
-| GPT-6.0 Astra | 3 | 8 | `1111 1-11 1` | 0 | 1 | 0 | 868.261 |
-| GPT-6.1 Sol | 5 | 6 | `1111 1-01 -` | 1 | 2 | 0 | 1,397.318 |
-| Kimi K3.1 Pro | 6 | 4 | `1001 1001 -` | 4 | 1 | 0 | 2,337.98 |
-| Kimi K3.2 Flash | 6 | 4 | `11-1 10-0 0` | 3 | 2 | 9 | 1,571.548 |
-| GPT-6.0 Sol | 8 | 1 | `1--- 0--- -` | 1 | 7 | 0 | 361.216 |
-| DeepSeek V4.1 Flash 1214 | 8 | 1 | `0000 0001 -` | 7 | 1 | 2 | 1,173.035 |
-| GPT-6.0 Luna | 10 | 0 | `---- ---- -` | 0 | 9 | 0 | 136.761 |
-| GPT-6.1 Terra | 10 | 0 | `---- ---- -` | 0 | 9 | 0 | 215.02 |
+| GPT-6.3 Astra | 1 | 9 | 0:06:59 | 4,659,543 | `1111 1111 1` | 0 | 0 |
+| GPT-6.2 Sol | 1 | 9 | 0:06:31 | 660,487 | `1111 1111 1` | 0 | 0 |
+| GPT-6.2 Astra | 3 | 8 | 0:05:15 | 1,283,398 | `1111 1101 1` | 1 | 0 |
+| GPT-6.0 Astra | 3 | 8 | 0:10:05 | 620,757 | `1111 1-11 1` | 0 | 1 |
+| GPT-6.1 Sol | 5 | 6 | 0:11:57 | 434,883 | `1111 1-01 -` | 1 | 2 |
+| Kimi K3.1 Pro | 6 | 4 | 0:36:43 | 2,765,353 | `1001 1001 -` | 4 | 1 |
+| Kimi K3.2 Flash | 6 | 4 | 0:21:04 | 10,894,341 | `11-1 10-0 0` | 3 | 2 |
+| GPT-6.0 Sol | 8 | 1 | 0:05:17 | 272,686 | `1--- 0--- -` | 1 | 7 |
+| DeepSeek V4.1 Flash 1214 | 8 | 1 | 0:18:31 | 1,905,754 | `0000 0001 -` | 7 | 1 |
+| GPT-6.0 Luna | 10 | 0 | 0:00:26 | 110,235 | `---- ---- -` | 0 | 9 |
+| GPT-6.1 Terra | 10 | 0 | 0:00:25 | 77,700 | `---- ---- -` | 0 | 9 |
 
 ## Codex · 离线 / Offline
 
-| 型号 / Model | 名次 / Rank | 分数 / 9 | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank | 搜索 / Calls | 总秒 / s |
+| 型号 / Model | 名次 / Rank | 分数 / 9 | 思考 / Time | Tokens | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 1 | 9 | `1111 1111 1` | 0 | 0 | 0 | 295 |
-| GPT-6.2 Astra | 2 | 8 | `1111 1111 -` | 0 | 1 | 0 | 351 |
-| GPT-6.0 Astra | 3 | 7 | `1111 1011 -` | 1 | 1 | 0 | 329 |
-| GPT-6.2 Sol | 4 | 6 | `-111 -111 -` | 0 | 3 | 0 | 361 |
-| GPT-6.1 Sol | 5 | 4 | `1101 1-0- -` | 2 | 3 | 0 | 774 |
-| GPT-6.0 Sol | 6 | 2 | `---1 ---1 -` | 0 | 7 | 0 | 523 |
-| GPT-6.0 Luna | 7 | 0 | `---- ---- -` | 0 | 9 | 0 | 76 |
-| GPT-6.1 Terra | 7 | 0 | `---- ---- -` | 0 | 9 | 0 | 64 |
+| GPT-6.3 Astra | 1 | 9 | — | — | `1111 1111 1` | 0 | 0 |
+| GPT-6.2 Astra | 2 | 8 | — | — | `1111 1111 -` | 0 | 1 |
+| GPT-6.0 Astra | 3 | 7 | — | — | `1111 1011 -` | 1 | 1 |
+| GPT-6.2 Sol | 4 | 6 | — | — | `-111 -111 -` | 0 | 3 |
+| GPT-6.1 Sol | 5 | 4 | — | — | `1101 1-0- -` | 2 | 3 |
+| GPT-6.0 Sol | 6 | 2 | — | — | `---1 ---1 -` | 0 | 7 |
+| GPT-6.0 Luna | 7 | 0 | — | — | `---- ---- -` | 0 | 9 |
+| GPT-6.1 Terra | 7 | 0 | — | — | `---- ---- -` | 0 | 9 |
 
 ## Codex · 允许检索 / Search allowed
 
-| 型号 / Model | 名次 / Rank | 分数 / 9 | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank | 搜索 / Calls | 总秒 / s |
+| 型号 / Model | 名次 / Rank | 分数 / 9 | 思考 / Time | Tokens | Q1–4　Q5–8　Q9 | 错 / Wrong | 空 / Blank |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 1 | 9 | `1111 1111 1` | 0 | 0 | 0 | 334 |
-| GPT-6.2 Astra | 1 | 9 | `1111 1111 1` | 0 | 0 | 0 | 231 |
-| GPT-6.1 Sol | 3 | 7 | `1111 1-11 -` | 0 | 2 | 0 | 610 |
-| GPT-6.0 Astra | 3 | 7 | `1111 1-11 -` | 0 | 2 | 0 | 247 |
-| GPT-6.2 Sol | 5 | 6 | `-111 -111 -` | 0 | 3 | 0 | 302 |
-| GPT-6.0 Sol | 6 | 2 | `1--- 1--- -` | 0 | 7 | 0 | 454 |
-| GPT-6.1 Terra | 6 | 2 | `1--- 1--- -` | 0 | 7 | 0 | 106 |
-| GPT-6.0 Luna | 8 | 0 | `---- ---- -` | 0 | 9 | 0 | 92 |
+| GPT-6.3 Astra | 1 | 9 | — | — | `1111 1111 1` | 0 | 0 |
+| GPT-6.2 Astra | 1 | 9 | — | — | `1111 1111 1` | 0 | 0 |
+| GPT-6.1 Sol | 3 | 7 | — | — | `1111 1-11 -` | 0 | 2 |
+| GPT-6.0 Astra | 3 | 7 | — | — | `1111 1-11 -` | 0 | 2 |
+| GPT-6.2 Sol | 5 | 6 | — | — | `-111 -111 -` | 0 | 3 |
+| GPT-6.0 Sol | 6 | 2 | — | — | `1--- 1--- -` | 0 | 7 |
+| GPT-6.1 Terra | 6 | 2 | — | — | `1--- 1--- -` | 0 | 7 |
+| GPT-6.0 Luna | 8 | 0 | — | — | `---- ---- -` | 0 | 9 |
 
-## 用量 / Token counts
+## 未计分的场次 / Unscored runs on pi
 
-每列加总单场所有调用，包含重复上下文。总量等于未缓存输入、输出、缓存读和缓存写之和。厂商统计口径可能不同，不将总量换算为费用。Codex 无单场用量回执，故只列 pi。
+首批 37 份成绩保持不变。两场因网络中断而缺测的 pi 离线卷已补齐。其余 7 场未计分。MiniMax 有 3 场遇到限流，MiMo 达到用量上限后，2 场离线测试中止，2 场允许检索的测试未发卷。
 
-Totals include repeated context across turns and equal uncached input plus output, cache reads and cache writes. Accounting varies by provider. Codex provided no per-run token receipts. These counts do not estimate cost.
+All 37 original scores stand. Two fresh offline papers on pi fill the gaps caused by network failures. Seven runs have no score. MiniMax hit rate limits on three runs. When MiMo reached its usage cap, both offline sessions stopped and neither web session was started.
 
-### pi · 离线 / Offline
+| 型号 / Model | 条件 / Track | 状态 / Code | 思考 / Time | Tokens |
+| --- | --- | --- | ---: | ---: |
+| MiniMax M4 | offline | RATE | 0:27:27 | 3,843,225 |
+| MiniMax M4 | web | RATE | — | 0 |
+| MiniMax M3.1 Flash | web | RATE | — | 0 |
+| MiMo V2.6 Pro † | offline | QUOTA | 1:13:34 | ≥ 10,695,485 |
+| MiMo V2.6 Pro † | web | SKIP | — | — |
+| MiMo V2.6 Flash † | offline | QUOTA | 0:24:16 | — |
+| MiMo V2.6 Flash † | web | SKIP | — | — |
 
-| 型号 / Model | 未缓存输入 / Input | 输出 / Output | 缓存读 / Read | 缓存写 / Write | 总计 / Total |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 102,608 | 7,499 | 1,680,841 | 0 | 1,790,948 |
-| GPT-6.2 Astra | 88,675 | 12,531 | 903,960 | 0 | 1,005,166 |
-| GPT-6.2 Sol | 111,190 | 17,938 | 716,964 | 0 | 846,092 |
-| Kimi K3.2 Flash | 324,498 | 260,731 | 7,321,425 | 0 | 7,906,654 |
-| Kimi K3.1 Pro | 139,897 | 70,376 | 779,516 | 0 | 989,789 |
-| DeepSeek V4.1 Flash 1214 | 62,231 | 214,065 | 1,985,152 | 0 | 2,261,448 |
-| GPT-6.0 Sol | 85,436 | 20,353 | 497,926 | 0 | 603,715 |
-| GPT-6.0 Luna | 70,606 | 2,305 | 0 | 0 | 72,911 |
-| GPT-6.1 Terra | 76,033 | 705 | 0 | 0 | 76,738 |
-| MiniMax M3.1 Flash | 129,837 | 74,334 | 1,937,792 | 0 | 2,141,963 |
-| 合计 / Total | 1,191,011 | 680,837 | 15,823,576 | 0 | 17,695,424 |
+**用量口径**　每个条件只列最后一次尝试。MiniMax（RATE）统计至首次收到 HTTP 429，两场允许检索的测试在取图前即受限，回执累计值为 0。MiMo 用量达限由评测人确认。离线场（QUOTA）计时到中止，Pro 只收到部分用量回执，≥ 表示下限。Flash 未收到可核实的用量回执，记为「—」。未发卷（SKIP）的场次无计量。表中数据不参与排名，也无法用来推算套餐上限或余额。
 
-### pi · 允许检索 / Search allowed
+**Usage on unscored runs** covers the last attempt per condition. For MiniMax (RATE), counts stop at the first HTTP 429. Both web runs were limited before any image retrieval, with zero tokens reported up to that point. The operator confirmed that MiMo reached its usage cap. Offline clocks stop at interruption (QUOTA). Pro returned partial usage only (≥). Flash returned no usable token count (—). The web runs never started (SKIP). These figures do not affect rankings or establish the plan limit or balance.
 
-| 型号 / Model | 未缓存输入 / Input | 输出 / Output | 缓存读 / Read | 缓存写 / Write | 总计 / Total |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 134,457 | 11,897 | 4,513,189 | 0 | 4,659,543 |
-| GPT-6.2 Sol | 85,780 | 13,709 | 560,998 | 0 | 660,487 |
-| GPT-6.2 Astra | 101,253 | 13,952 | 1,168,193 | 0 | 1,283,398 |
-| GPT-6.0 Astra | 91,891 | 20,733 | 508,133 | 0 | 620,757 |
-| GPT-6.1 Sol | 95,508 | 29,901 | 309,474 | 0 | 434,883 |
-| Kimi K3.1 Pro | 166,047 | 94,363 | 2,504,943 | 0 | 2,765,353 |
-| Kimi K3.2 Flash | 270,729 | 204,087 | 10,419,525 | 0 | 10,894,341 |
-| GPT-6.0 Sol | 80,734 | 15,599 | 176,353 | 0 | 272,686 |
-| DeepSeek V4.1 Flash 1214 | 35,397 | 241,557 | 1,628,800 | 0 | 1,905,754 |
-| GPT-6.0 Luna | 76,235 | 1,581 | 32,419 | 0 | 110,235 |
-| GPT-6.1 Terra | 76,178 | 1,522 | 0 | 0 | 77,700 |
-| 合计 / Total | 1,214,209 | 648,901 | 21,822,027 | 0 | 23,685,137 |
+每次补测均从新会话开始，原有成绩不作替换。只有通过核验的答卷才计入得分、思考时间和 Token 合计。
 
-## 计时与工具 / Timing and tools
-
-整卷秒为 pi 进程总用时，包含传图、工具、排队和网络等待。Codex 上表采用交卷记录的起止时间。观察秒只加总客户端收到完整起止事件的推理区间。空缺表示无法观测。请求是模型请求，计算和检索分别是本地计算及公开搜索的调用次数，候选是搜索服务返回的条目总数。每次最多展示 8 条。Codex 检索次数由模型自报。
-
-Elapsed seconds include the full pi process, with image transfers, tools, queuing and network waits. Codex elapsed times use reported start and finish times. Observed seconds sum complete client-side thinking-event intervals. Server-side reasoning time is unavailable. Requests count calls to the model. Calc and Search count local computation and public search calls. Hits are candidate results before the eight-entry display cap per search. Codex search counts are self-reported.
-
-### pi · 离线 / Offline
-
-| 型号 / Model | 整卷秒 / Elapsed | 观察秒 / Observed | 请求 / Requests | 计算 / Calc | 检索 / Search | 候选 / Hits |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 566.363 | 179.291 | 25 | 9 | 0 | 0 |
-| GPT-6.2 Astra | 359.261 | 292.065 | 14 | 9 | 0 | 0 |
-| GPT-6.2 Sol | 1,275.002 | 283.818 | 11 | 5 | 0 | 0 |
-| Kimi K3.2 Flash | 1,783.237 | 1,550.299 | 45 | 36 | 0 | 0 |
-| Kimi K3.1 Pro | 1,652.571 | 1,567.486 | 11 | 8 | 0 | 0 |
-| DeepSeek V4.1 Flash 1214 | 1,096.071 | 1,046.27 | 19 | 12 | 0 | 0 |
-| GPT-6.0 Sol | 588.377 | 326.743 | 10 | 5 | 0 | 0 |
-| GPT-6.0 Luna | 70.048 | 32.018 | 2 | 0 | 0 | 0 |
-| GPT-6.1 Terra | 205.849 | 6.475 | 2 | 0 | 0 | 0 |
-| MiniMax M3.1 Flash | 973.701 | 863.908 | 22 | 11 | 0 | 0 |
-
-### pi · 允许检索 / Search allowed
-
-| 型号 / Model | 整卷秒 / Elapsed | 观察秒 / Observed | 请求 / Requests | 计算 / Calc | 检索 / Search | 候选 / Hits |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 997.103 | 419.406 | 47 | 18 | 0 | 0 |
-| GPT-6.2 Sol | 451.259 | 391.278 | 10 | 4 | 0 | 0 |
-| GPT-6.2 Astra | 1,993.386 | 314.711 | 16 | 8 | 1 | 2 |
-| GPT-6.0 Astra | 868.261 | 604.921 | 11 | 3 | 0 | 0 |
-| GPT-6.1 Sol | 1,397.318 | 717.101 | 7 | 3 | 0 | 0 |
-| Kimi K3.1 Pro | 2,337.98 | 2,203.25 | 24 | 19 | 0 | 0 |
-| Kimi K3.2 Flash | 1,571.548 | 1,264.283 | 63 | 51 | 9 | 44 |
-| GPT-6.0 Sol | 361.216 | 317.226 | 5 | 2 | 0 | 0 |
-| DeepSeek V4.1 Flash 1214 | 1,173.035 | 1,111.397 | 28 | 12 | 2 | 20 |
-| GPT-6.0 Luna | 136.761 | 25.982 | 3 | 0 | 0 | 0 |
-| GPT-6.1 Terra | 215.02 | 24.841 | 2 | 0 | 0 | 0 |
-
-## 缺失项 / Unscored runs
-
-| 型号 / Model | 条件 / Track | 记录 | 缺失原因 / Reason |
-| --- | ---: | ---: | ---: |
-| GPT-6.1 Sol | pi offline | NET | 网络中断 · Connection interrupted |
-| GPT-6.0 Astra | pi offline | NET | 网络中断 · Connection interrupted |
-| MiniMax M4 | pi offline | H5 | TokenPlan Max 5 小时额度不足（本轮记录口径） · TokenPlan Max five-hour quota insufficient (operator classification) |
-| MiniMax M4 | pi web | HOLD | 重置前限流，本轮未再发题 · Rate limited before reset, deferred |
-| MiniMax M3.1 Flash | pi web | HOLD | 重置前限流，本轮未再发题 · Rate limited before reset, deferred |
-
-MiniMax M4 离线场查看全部 19 张图，调用 12 次本地计算。运行 36 分 53 秒后，客户端累计收到 4 次 HTTP 429，未交卷。按本轮约定登记为「TokenPlan Max 5 小时额度不足」。接口确认了限流，额度周期来自使用方记录。该场累计 4,201,821 Token，单列在此，不计入成绩、用时和用量汇总。两款 MiniMax 在重置前的检索场均遇到 HTTP 429，未取到题图。重置后没有重开这两场，留待下次补齐。
-
-MiniMax M4 viewed all 19 images and made 12 local calculation calls. The offline run ended after 36 min 53 s and four HTTP 429 responses without a final submission. The operator recorded this as insufficient TokenPlan Max five-hour quota. HTTP 429 confirms throttling, while the quota period comes from the operator. Its 4,201,821 tokens are excluded from all scored-run totals, as is its elapsed time. Both MiniMax web tests encountered HTTP 429 before any image was viewed. Those two tests are deferred. Network-affected attempts are excluded. No scores were imputed.
+Each retest started in a fresh session. Original scores are preserved. Only verified papers contribute to score, time and token totals.
 
 ## 复算 / Recompute
 
-运行 `node benchmark-r1.js --json` 可导出包含各场正误标记、用量及排名的结构化数据。结果中的 `null` 表示缺测或没有观测值。
+`node benchmark-r1.js --json` 输出当前数据，`node benchmark-r1.js --initial --json` 复算首批。有效卷见 `runs`，缺测见 `unscored`。其中 `partial` 表示已确认的下限，`unknown` 表示没有可核实的回执，`not_started` 表示未发卷。
 
-Run `node benchmark-r1.js --json` for the marks, counts and rankings as structured data. Missing or unavailable measurements are `null`. The dataset omits the original responses and answer key.
+Use `node benchmark-r1.js --json` for current data and `node benchmark-r1.js --initial --json` for the original snapshot. Accepted papers are in `runs` and missing conditions in `unscored`. In `tokenStatus`, `partial` indicates a lower bound, `unknown` indicates no usable receipt, and `not_started` means the paper was never sent. The data omit raw answers and the answer key.

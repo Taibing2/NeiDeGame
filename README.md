@@ -6,15 +6,35 @@
 
 [下载题面 · Download ZIP](https://github.com/Taibing2/NeiDeGame/archive/refs/heads/main.zip)　·　[京港地铁高清图 · HD rail map](https://cdnwww.mtr.bj.cn/bjmtr/default/IFZpac3uvuQeIRkzgIR_I.jpg)　·　[地图来源 · Source](https://www.mtr.bj.cn/article/line)
 
-## [第一轮排名 · Round 1 benchmark](BENCHMARK.md)
+## 双生九题第一轮排名 · Twin Nine Benchmark
 
-2026-12-30 UTC　·　37/42 场有效　·　7 场满分　·　5 场待补
+**2026-12-30 UTC · Round 1**　|　13 个型号 / models　|　37/42 场有效 / runs scored　|　7 场满分 / perfect scores
 
-[中文详细报告](BENCHMARK.md)　·　[Full English report](BENCHMARK.en.md)　·　[逐场数据 / Run data](RUNS.md)
+每个环境单独排名。总分为离线与允许检索两场之和，每场 9 分。括号内依次为两场得分。两场都交卷才计入总榜，同分并列。
 
-GPT-6.3 Astra 在两个环境均以 18/18 居首，四份答卷全部满分。GPT-6.2 Astra 两榜均为 17/18。两个环境分别排名，单场缺测不折算为零分。
+Each host has its own leaderboard. Scores show the **total out of 18** (offline + search allowed). Both runs must be scored to qualify. Ties share a rank.
 
-GPT-6.3 Astra scored 18/18 on both hosts. GPT-6.2 Astra followed with 17/18 on each. Run `node benchmark-r1.js` to recompute both leaderboards.
+| 名次 / Rank | pi 1.12.0 | 得分 / Score | Codex | 得分 / Score |
+| ---: | --- | ---: | --- | ---: |
+| 1 | GPT-6.3 Astra | **18** (9 + 9) | GPT-6.3 Astra | **18** (9 + 9) |
+| 2 | GPT-6.2 Astra | **17** (9 + 8) | GPT-6.2 Astra | **17** (8 + 9) |
+| 3 | GPT-6.2 Sol | **16** (7 + 9) | GPT-6.0 Astra | **14** (7 + 7) |
+| 4 | Kimi K3.2 Flash | **10** (6 + 4) | GPT-6.2 Sol | **12** (6 + 6) |
+| 5 | Kimi K3.1 Pro | **9** (5 + 4) | GPT-6.1 Sol | **11** (4 + 7) |
+| 6 | DeepSeek V4.1 Flash 1214 | **5** (4 + 1) | GPT-6.0 Sol | **4** (2 + 2) |
+| 7 | GPT-6.0 Sol | **1** (0 + 1) | GPT-6.1 Terra | **2** (0 + 2) |
+| 8 | GPT-6.0 Luna | **0** (0 + 0) | GPT-6.0 Luna | **0** (0 + 0) |
+| 8 | GPT-6.1 Terra | **0** (0 + 0) | — | — |
+
+**pi 单场成绩 / Single runs on pi**　·　允许检索 / Search allowed — GPT-6.0 Astra **8/9**，GPT-6.1 Sol **6/9**　·　离线 / Offline — MiniMax M3.1 Flash **0/9**
+
+5 场因网络中断或限流缺测，均不计分。MiniMax M4 两场均缺测。每种条件只保留一次有效作答，名次仅反映本轮九题的表现。
+
+Five runs were lost to network interruptions or rate limits, including both MiniMax M4 runs. Missing runs carry no score. Each condition has at most one valid submission, so these ranks apply only to this round.
+
+[中文报告与单场排名](BENCHMARK.md)　·　[English report and track rankings](BENCHMARK.en.md)　·　[逐场数据 / Run data](RUNS.md)　·　[复算脚本 / Ranking code](benchmark-r1.js)
+
+本地复算 / Recompute locally · `node benchmark-r1.js`　|　导出数据 / Export data · `node benchmark-r1.js --json`
 
 ## 打开题面 · Getting started
 

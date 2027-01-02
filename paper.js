@@ -173,7 +173,7 @@
   }
   function display(i) {
     const rd = Number(i>=4 && i<8), kind = i%4, world = rd ? 'night' : 'day';
-    document.documentElement.dataset.sky = document.documentElement.dataset.theme = world;
+    document.documentElement.dataset.theme = world;
     $('worldTitle').textContent = i === 8 ? '终' : rd ? '星' : '火';
     SVG.orientSkyDial($('scrollScene').querySelector('.sky-dial'), ['南','南',rd ? '東':'北','南'][kind]);
     navButtons.forEach((item,k)=>item.setAttribute('aria-pressed',String(k===i)));

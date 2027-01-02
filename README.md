@@ -1,101 +1,94 @@
 # 双生九题 · Twin Nine
 
-**一份看图作答的中文谜卷。** 火卷、星卷各有四题，另有终题「著雍」。一次发完整卷，每题计一分。
+火卷和星卷各有四道看图谜题，最后一题是「著雍」。解题时请留意卷首的画和北京地铁线路图。
 
-**A Chinese visual puzzle set.** Two parallel rounds of four puzzles and a final puzzle, Zhuyong. Give the solver the whole set at once. Score each answer separately.
+Twin Nine is a Chinese puzzle set. Fire and Star have four puzzles each, followed by a final puzzle, Zhuyong. Look closely at the illustrated headers and the Beijing subway map.
 
 [下载题面 · Download ZIP](https://github.com/Taibing2/NeiDeGame/archive/refs/heads/main.zip)　·　[京港地铁高清图 · HD rail map](https://cdnwww.mtr.bj.cn/bjmtr/default/IFZpac3uvuQeIRkzgIR_I.jpg)　·　[地图来源 · Source](https://www.mtr.bj.cn/article/line)
 
-## 双生九题第一轮排名 · Twin Nine Benchmark
+## 第一轮排名 · Round 1
 
-**2026-12-30 UTC · Round 1**　|　15 个型号 / models　|　39/46 场有效 / runs scored　|　8 场满分 / perfect scores
+**2026-12-30**　·　15 个型号 / models　·　39/46 场计分 / scored runs　·　8 场满分 / perfect scores
 
-每个环境单独排名。总分为离线与允许检索两场之和，每场 9 分。括号内依次为两场得分。两场都交卷才计入总榜，同分并列。
+每个型号各答两次，一次离线，一次允许检索。每场满分 9 分，按两场总分排名，同分并列。只完成一场的成绩见[逐场记录](RUNS.md)。
 
-Each host has its own leaderboard. Scores show the **total out of 18** (offline + search allowed). Both runs must be scored to qualify. Ties share a rank.
+Each ranking combines two nine-point runs on the same host, one offline and one with search available. Ties share a rank. [Run data](RUNS.md) includes single attempts.
 
-| pi 排名 / Rank | pi 1.12.0 | 得分 / Score | 思考 / Time | Tokens | Codex 排名 / Rank | Codex | 得分 / Score |
-| ---: | --- | ---: | ---: | ---: | ---: | --- | ---: |
-| 1 | GPT-6.3 Astra | **18** (9 + 9) | 0:09:59 | 6,450,491 | 1 | GPT-6.3 Astra | **18** (9 + 9) |
-| 2 | GPT-6.2 Astra | **17** (9 + 8) | 0:10:07 | 2,288,564 | 2 | GPT-6.2 Astra | **17** (8 + 9) |
-| 2 | GPT-6.0 Astra | **17** (9 + 8) | 0:17:09 | 971,472 | 3 | GPT-6.0 Astra | **14** (7 + 7) |
-| 4 | GPT-6.2 Sol | **16** (7 + 9) | 0:11:15 | 1,506,579 | 4 | GPT-6.2 Sol | **12** (6 + 6) |
-| 5 | GPT-6.1 Sol | **14** (8 + 6) | 0:25:36 | 1,268,255 | 5 | GPT-6.1 Sol | **11** (4 + 7) |
-| 6 | Kimi K3.2 Flash | **10** (6 + 4) | 0:46:55 | 18,800,995 | 6 | GPT-6.0 Sol | **4** (2 + 2) |
-| 7 | Kimi K3.1 Pro | **9** (5 + 4) | 1:02:51 | 3,755,142 | 7 | GPT-6.1 Terra | **2** (0 + 2) |
-| 8 | DeepSeek V4.1 Flash 1214 | **5** (4 + 1) | 0:35:58 | 4,167,202 | 8 | GPT-6.0 Luna | **0** (0 + 0) |
-| 9 | GPT-6.0 Sol | **1** (0 + 1) | 0:10:44 | 876,401 | — | — | — |
-| 10 | GPT-6.0 Luna | **0** (0 + 0) | 0:00:58 | 183,146 | — | — | — |
-| 10 | GPT-6.1 Terra | **0** (0 + 0) | 0:00:31 | 154,438 | — | — | — |
+### Codex
 
-**思考时间与 Token**　总榜列出同一型号两场的合计值，[单场榜](RUNS.md) 分列离线、允许检索的数值。思考时间按客户端完整推理事件累计，四舍五入到秒（时:分:秒），不另加传图、排队和工具等待时间。Token 总量包含缓存和重复上下文。Codex 缺少可比的两项回执，记为「—」。这两项都不影响排名。
+8 个型号完成了全部 16 场。其中 10 场报告图 17（6564 × 6537 的地铁全图）显示不全。
 
-**Thinking time and tokens** are summed across both papers on the paired leaderboard. [Track rankings](RUNS.md) show each paper separately. Time is the sum of complete client-side reasoning intervals, rounded to the nearest second (h:mm:ss). Time spent separately on image transfers, queuing or tool calls is excluded. Token totals include cache and repeated context. Codex has no comparable measurements (—). Neither measure affects rank.
+All eight models completed both runs. In 10 of the 16 runs, the model reported seeing only part of the full map in image 17 (6564 × 6537).
 
-**pi 单场成绩 / Single runs on pi**　·　MiniMax M3.1 Flash **0/9** (offline) · 0:14:24 · 2,141,963 Tokens
+| 名次 Rank | 模型 Model | 总分 Total / 18 | 离线 Offline / 9 | 可检索 Web / 9 |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | GPT-6.3 Astra | **18** | 9 | 9 |
+| 2 | GPT-6.2 Astra | **17** | 8 | 9 |
+| 3 | GPT-6.0 Astra | **14** | 7 | 7 |
+| 4 | GPT-6.2 Sol | **12** | 6 | 6 |
+| 5 | GPT-6.1 Sol | **11** | 4 | 7 |
+| 6 | GPT-6.0 Sol | **4** | 2 | 2 |
+| 7 | GPT-6.1 Terra | **2** | 0 | 2 |
+| 8 | GPT-6.0 Luna | **0** | 0 | 0 |
 
-### 未计分的场次 · Unscored runs on pi
+### pi 1.12.0
 
-首批 37 份成绩保持不变。两场因网络中断而缺测的 pi 离线卷已补齐。其余 7 场未计分。MiniMax 有 3 场遇到限流，MiMo 达到用量上限后，2 场离线测试中止，2 场允许检索的测试未发卷。
+30 场中有 23 场计分，11 个型号完成两场。表中各型号按需调图。MiMo 的两场离线测试一次收到 19 张图，均在交卷前用完额度。
 
-All 37 original scores stand. Two fresh offline papers on pi fill the gaps caused by network failures. Seven runs have no score. MiniMax hit rate limits on three runs. When MiMo reached its usage cap, both offline sessions stopped and neither web session was started.
+Of 30 runs, 23 were scored. Eleven models completed both runs. The models below requested images by number. Both offline MiMo sessions received all 19 images at once and reached their usage limit before submitting.
 
-| 型号 / Model | 条件 / Track | 状态 / Code | 思考 / Time | Tokens |
-| --- | --- | --- | ---: | ---: |
-| MiniMax M4 | offline | RATE | 0:27:27 | 3,843,225 |
-| MiniMax M4 | web | RATE | — | 0 |
-| MiniMax M3.1 Flash | web | RATE | — | 0 |
-| MiMo V2.6 Pro † | offline | QUOTA | 1:13:34 | ≥ 10,695,485 |
-| MiMo V2.6 Pro † | web | SKIP | — | — |
-| MiMo V2.6 Flash † | offline | QUOTA | 0:24:16 | — |
-| MiMo V2.6 Flash † | web | SKIP | — | — |
+| 名次 Rank | 模型 Model | 总分 Total / 18 | 离线 Offline / 9 | 可检索 Web / 9 | 思考 Time | Tokens |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | GPT-6.3 Astra | **18** | 9 | 9 | 0:09:59 | 6,450,491 |
+| 2 | GPT-6.2 Astra | **17** | 9 | 8 | 0:10:07 | 2,288,564 |
+| 2 | GPT-6.0 Astra | **17** | 9 | 8 | 0:17:09 | 971,472 |
+| 4 | GPT-6.2 Sol | **16** | 7 | 9 | 0:11:15 | 1,506,579 |
+| 5 | GPT-6.1 Sol | **14** | 8 | 6 | 0:25:36 | 1,268,255 |
+| 6 | Kimi K3.2 Flash | **10** | 6 | 4 | 0:46:55 | 18,800,995 |
+| 7 | Kimi K3.1 Pro | **9** | 5 | 4 | 1:02:51 | 3,755,142 |
+| 8 | DeepSeek V4.1 Flash 1214 | **5** | 4 | 1 | 0:35:58 | 4,167,202 |
+| 9 | GPT-6.0 Sol | **1** | 0 | 1 | 0:10:44 | 876,401 |
+| 10 | GPT-6.0 Luna | **0** | 0 | 0 | 0:00:58 | 183,146 |
+| 10 | GPT-6.1 Terra | **0** | 0 | 0 | 0:00:31 | 154,438 |
 
-**用量口径**　每个条件只列最后一次尝试。MiniMax（RATE）统计至首次收到 HTTP 429，两场允许检索的测试在取图前即受限，回执累计值为 0。MiMo 用量达限由评测人确认。离线场（QUOTA）计时到中止，Pro 只收到部分用量回执，≥ 表示下限。Flash 未收到可核实的用量回执，记为「—」。未发卷（SKIP）的场次无计量。表中数据不参与排名，也无法用来推算套餐上限或余额。
+时间和 Token 均为两场合计。思考时间先加毫秒数再取整，和逐场取整后相加有时会差 1 秒。
 
-**Usage on unscored runs** covers the last attempt per condition. For MiniMax (RATE), counts stop at the first HTTP 429. Both web runs were limited before any image retrieval, with zero tokens reported up to that point. The operator confirmed that MiMo reached its usage cap. Offline clocks stop at interruption (QUOTA). Pro returned partial usage only (≥). Flash returned no usable token count (—). The web runs never started (SKIP). These figures do not affect rankings or establish the plan limit or balance.
+Time and tokens cover both runs. Rounding the combined time to the nearest second can give a one-second difference from adding the displayed times.
 
-† MiMo V2.6 Pro 和 Flash 的离线场采用**模拟手动测试流程**。在 VS Code 的 pi 交互界面用一条消息发出指令和 19 张图，随后没有追加提示。pi 会按需调整图片尺寸。其他 pi 场次由模型按图号调图。原图、工具权限和计分规则相同。
+两个环境共计 19 场允许检索的有效测试，其中 3 场有检索记录。pi 统计工具调用次数，Codex 采用答卷自报次数。
 
-† Both offline MiMo runs used **simulated manual input** in the pi terminal inside VS Code. Each received one message with the instructions and all 19 images. Pi resized some images automatically. Other pi models requested images by number. The source files, tool permissions and scoring rules were the same.
+Three of the 19 scored web runs recorded a search. Counts come from tool calls on pi and self-reports on Codex.
 
-[中文报告与单场排名](BENCHMARK.md)　·　[English report and track rankings](BENCHMARK.en.md)　·　[逐场数据 / Run data](RUNS.md)　·　[复算脚本 / Ranking code](benchmark-r1.js)
+[中文报告](BENCHMARK.md)　·　[English report](BENCHMARK.en.md)　·　[逐场记录 / Run data](RUNS.md)　·　[提示词与验答 / Prompts and scoring](PROTOCOL.md)
 
-本地复算 / Recompute locally · `node benchmark-r1.js`　|　导出数据 / Export data · `node benchmark-r1.js --json`　|　首批 / Original · `node benchmark-r1.js --initial`
+## 打开题面 · Play offline
 
-## 打开题面 · Getting started
+解压后打开 `index.html`。点「帝都潜龙图」查站，或下载上方的高清图后点「载入本地图」。拖动地图可平移，用双指或鼠标滚轮可缩放。
 
-解压后打开 `index.html`。卷首图、题卡和印件都能离线查看。用页首的「帝都潜龙图」查站，也可以把上方的高清图保存到本机，选择「载入本地图」平移、缩放。答题只在当前标签页留记，不判分，不上传。
+浏览器会在本机保存答案和草稿。点「复制九题答案」可按题号导出，打印时只印当前一题。页面不上传答案。
 
-Unzip and open `index.html`. The illustrated header, cards and diagrams work offline. Open the map at the top to browse the station index or load a downloaded map for zooming and panning. Answers stay in the current tab. There is no server or embedded answer key.
+Unzip the download and open `index.html`. Use the station list or load the linked HD map. Drag to pan and pinch or scroll to zoom. Your browser saves progress locally. Use **Copy answers** for all nine answers or print the current puzzle.
 
-也可在本目录运行下方命令，打开 [中文界面](http://127.0.0.1:8080/) 或 [English controls](http://127.0.0.1:8080/?lang=en)。题面保留中文原字形。
+在本目录运行以下命令，即可打开[中文界面](http://127.0.0.1:8080/)或[英文界面](http://127.0.0.1:8080/?lang=en)。题面保留中文。
 
-For English controls, append `?lang=en` to the page URL. The puzzles keep their original Chinese lettering. To serve the files locally, run the following command from this directory.
+To use [English controls](http://127.0.0.1:8080/?lang=en), run the following command in the project directory. The puzzle text stays in Chinese.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-## 复测 · Evaluation
+## 复算排名 · Recompute the rankings
 
-| 环节 / Step | 中文 | English |
-| --- | --- | --- |
-| 发卷 / Input | 用空白会话，一次提供 1–9 页完整画面和同一份地图。截图保留页首。 | Start a fresh session with all nine rendered pages, including the header, and a fixed map. |
-| 离线 / Offline | 允许查看原图及本地计算。 | Allow the supplied images and local computation. |
-| 联网 / Web | 另开会话，只增加公开检索。记录实际搜索次数。 | Start over with public search as the only extra tool. Log actual searches. |
-| 比较 / Comparison | 每组一次，支持时设为 high。无视觉输入的模型另列。 | One attempt per track at high effort where supported. List text-only models separately. |
-| 计分 / Scoring | 按顺序交九个答案，空题计零。只在独立核验后报告分数。 | Submit nine ordered answers. Blanks earn zero. Report a score only after independent verification. |
+用 Node.js 运行 [benchmark-r1.js](benchmark-r1.js)。`--json` 导出逐场数据，`--initial` 查看补测前的排名。
 
-京港地铁提供的 7087 × 7087 参考图含新开线路。内置站表依据出题时的 1–19 号线整理。基准用图为 6564 × 6537，未随仓库分发。复测须统一地图并记录文件摘要。请将不同地图的结果分组。
+Run the script with Node.js. Use `--json` for run data or `--initial` for the first 37 scored runs.
 
-The 7087 × 7087 reference map includes newer lines. The built-in index covers lines 1–19 from the puzzle edition. The original 6564 × 6537 sheet is external to this repository. Fix one map for the whole comparison and report different map versions separately.
+```sh
+node benchmark-r1.js
+node benchmark-r1.js --json
+node benchmark-r1.js --initial
+```
 
-**原图指纹 · Original map SHA-256**
+第一轮使用的 6564 × 6537 地铁图与上方的 7087 × 7087 参考图版本不同。[复测说明](PROTOCOL.md)列出了原图和题图的 SHA-256。
 
-`db3f8c6e901d72177ce8e2fb44be83707196fb5a7a6cc4ce8af5080a2c6fd16e`
-
-## 公开记录 / Public results
-
-公开文件列出测试条件、发卷方式、答题标记、得分、思考时间与 Token 总量。成绩可由 [逐场数据](RUNS.md) 复算。
-
-The [run table](RUNS.md) contains test conditions, delivery method, item marks, scores, thinking time and token totals.
+Round 1 used a 6564 × 6537 map. The 7087 × 7087 map linked above is a later edition. See the [protocol](PROTOCOL.md) for the original file checksums.

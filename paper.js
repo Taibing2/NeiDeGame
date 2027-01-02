@@ -850,6 +850,137 @@
     card.append(head,bench,entry('seal','验符'));
     return card;
   }
+  function initSheet(modal) {
+    const pick = $('mapFile'), figure = $('sheetPort'), pic = $('sheetImage');
+    const swap = $('mapToggle'), info = $('mapInfo'), range = $('magnification');
+    const pointers = new Map();
+    let gesture, ready = false, loadSeq = 0, url = '', scale = 100;
+    let viewWidth = 0, viewHeight = 0;
+
+    function clearGesture() {
+      pointers.clear();
+      gesture = null;
+    }
+    function show(on) {
+      clearGesture();
+      const visible = on && ready;
+      $('routeBar').hidden = $('network').hidden = visible;
+      $('sheetBar').hidden = figure.hidden = !visible;
+      swap.textContent = visible ? '站表 · List' : '看图 · View';
+      swap.hidden = !ready;
+      if (visible) resize();
+    }
+
+    // Keep the same point on the map under the cursor or the two fingertips.
+    function anchor(x, y) {
+      return [(figure.scrollLeft + x) / (pic.width || 1), (figure.scrollTop + y) / (pic.height || 1)];
+    }
+    function zoom(level, x = figure.clientWidth/2, y = figure.clientHeight/2, [u,v] = anchor(x,y)) {
+      if (!ready || figure.hidden || !figure.clientWidth) return;
+      scale = Math.max(+range.min, Math.min(+range.max, level));
+      range.value = Math.round(scale);
+      viewWidth = figure.clientWidth;
+      viewHeight = figure.clientHeight;
+      pic.width = Math.round(viewWidth * scale / 100);
+      figure.scrollTo(pic.width*u - x, pic.height*v - y);
+      $('zoomRead').textContent = range.value + '%';
+    }
+    function resize() {
+      if (!ready || !figure.clientWidth || figure.hidden) return;
+      if (viewWidth === figure.clientWidth && viewHeight === figure.clientHeight) return;
+      clearGesture();
+      const center = viewWidth ? anchor(viewWidth/2, viewHeight/2) : [0,0];
+      zoom(scale, figure.clientWidth/2, figure.clientHeight/2, center);
+    }
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(figure);
+    else window.addEventListener('resize', resize);
+    modal.addEventListener('close', clearGesture);
+
+    function releaseImage() {
+      ready = false;
+      show(false);
+      pic.removeAttribute('src');
+      if (url) URL.revokeObjectURL(url);
+      url = '';
+    }
+    pick.addEventListener('change', async () => {
+      const file = pick.files?.[0];
+      if (!file) return;
+      pick.value = '';
+      const seq = ++loadSeq;
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+        if (!ready) releaseImage();
+        info.textContent = '请选择图像 · Choose an image';
+        return;
+      }
+      releaseImage();
+      info.textContent = '载入中 · Loading';
+      try {
+        url = URL.createObjectURL(file);
+        pic.src = url;
+        await pic.decode();
+      } catch {
+        if (seq !== loadSeq) return;
+        releaseImage();
+        info.textContent = '无法读取 · Cannot read image';
+        return;
+      }
+      if (seq !== loadSeq) return;
+      info.textContent = pic.naturalWidth + ' × ' + pic.naturalHeight;
+      ready = true;
+      scale = 100;
+      viewWidth = 0;
+      show(true);
+      if (modal.open) figure.focus({preventScroll:true});
+    });
+    swap.onclick = () => show(figure.hidden);
+    range.oninput = () => zoom(+range.value);
+    $('resetView').onclick = () => zoom(100, 0, 0, [0,0]);
+    figure.addEventListener('wheel', e => {
+      if (!e.deltaY) return;
+      e.preventDefault();
+      const r = figure.getBoundingClientRect();
+      const factor = e.ctrlKey || e.metaKey ? Math.exp(-e.deltaY * .01) : e.deltaY > 0 ? .85 : 1.18;
+      zoom(scale * factor, e.clientX-r.left, e.clientY-r.top);
+    }, {passive:false});
+
+    function fingers() {
+      const [a, b = a] = pointers.values();
+      const rect = figure.getBoundingClientRect();
+      return {
+        x: (a.clientX + b.clientX)/2 - rect.left,
+        y: (a.clientY + b.clientY)/2 - rect.top,
+        span: Math.max(1, Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY))
+      };
+    }
+    function startGesture() {
+      if (!pointers.size) { gesture = null; return; }
+      const {x,y,span} = fingers();
+      gesture = {scale, span, point: anchor(x,y)};
+    }
+    figure.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || pointers.size >= 2) return;
+      figure.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, e);
+      startGesture();
+    });
+    figure.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, e);
+      const {x,y,span} = fingers();
+      if (pointers.size === 2) zoom(gesture.scale * span / gesture.span, x, y, gesture.point);
+      else figure.scrollTo(pic.width*gesture.point[0] - x, pic.height*gesture.point[1] - y);
+    });
+    function endPointer(e) {
+      if (pointers.delete(e.pointerId)) startGesture();
+    }
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+      figure.addEventListener(type, endPointer);
+    }
+    show(false);
+    return {show, visible: () => !figure.hidden};
+  }
+
   function initRoutes() {
     const modal=$('mapModal'), network=$('network'), search=$('search');
     const focusStop=name=>{
@@ -903,66 +1034,13 @@
     }
     search.oninput=update;
     search.onkeydown=e=>{if(e.key==='Enter') focusStop(search.value)};
-    const pick=$('mapFile'), figure=$('sheetPort'), pic=$('sheetImage'), swap=$('mapToggle');
-    const tools=$('sheetBar'), toolsList=$('routeBar');
-    const info=$('mapInfo'), range=$('magnification');
-    let shown=false, url='', ready=false, drag;
-    function mode(on) {
-      shown=on&&ready;
-      toolsList.hidden=network.hidden=shown;
-      tools.hidden=figure.hidden=!shown;
-      swap.textContent=shown?'站表 · List':'看图 · View';
-      swap.hidden=!ready;
-    }
-    function zoom(level, px=figure.clientWidth/2, py=figure.clientHeight/2){
-      if(!shown || !pic.naturalWidth) return;
-      const w=pic.width,h=pic.height;
-      const x=(figure.scrollLeft+px)/Math.max(w,1),y=(figure.scrollTop+py)/Math.max(h,1);
-      range.value=level;
-      pic.width=Math.round(figure.clientWidth*Number(range.value)/100);
-      figure.scrollLeft=pic.width*x-px;
-      figure.scrollTop=pic.height*y-py;
-      $('zoomRead').textContent=range.value+'%';
-    }
-    pick.addEventListener('change',async()=>{
-      const file=pick.files?.[0]; if(!file)return;
-      pick.value='';
-      if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-        info.textContent='请选择图像 · Choose an image';return;
-      }
-      const tmp=URL.createObjectURL(file), preview=new Image();
-      preview.src=tmp;
-      try{await preview.decode();}
-      catch{URL.revokeObjectURL(tmp);info.textContent='无法读取 · Cannot read image';return}
-      if(url)URL.revokeObjectURL(url);
-      url=tmp;
-      pic.src=url;
-      await pic.decode();
-      info.textContent=pic.naturalWidth+' × '+pic.naturalHeight;
-      ready=true;mode(true);
-      zoom(100,0,0);figure.scrollTo(0,0);
-      figure.focus({preventScroll:true});
-    });
-    swap.onclick=()=>mode(!shown);
-    range.oninput=()=>zoom(range.value);
-    $('resetView').onclick=()=>{zoom(100,0,0);figure.scrollTo(0,0)};
-    figure.addEventListener('wheel',e=>{
-      if(e.ctrlKey||e.metaKey)return;
-      const r=figure.getBoundingClientRect();
-      e.preventDefault();
-      zoom(Number(range.value)*(e.deltaY > 0 ? .85 : 1.18),e.clientX-r.left,e.clientY-r.top);
-    },{passive:false});
-    figure.onpointerdown=e=>{
-      if(e.pointerType==='touch'||e.button!==0)return;
-      drag=[e.clientX+figure.scrollLeft,e.clientY+figure.scrollTop];
-      figure.setPointerCapture(e.pointerId);
-    };
-    figure.onpointermove=e=>{if(drag)figure.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY)};
-    figure.onlostpointercapture=()=>drag=null;
-    mode(false);
+    const sheet = initSheet(modal);
     openRailMap=(_,stop)=>{
       modal.showModal();
-      if(stop||!shown){mode(false);focusStop(stop?.[0]||'');}
+      if (stop || !sheet.visible()) {
+        sheet.show(false);
+        focusStop(stop?.[0] || '');
+      } else sheet.show(true);
     };
     $('openMapBtn').onclick=()=>openRailMap();
     $('mapClose').onclick=()=>modal.close();

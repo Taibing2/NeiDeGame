@@ -23,6 +23,7 @@
         <span>双生</span><span id="brandSeal" aria-hidden="true"></span><span>九题</span>
       </h1>
       <div class="top-actions">
+        <button id="copyAnswers" type="button" class="btn">复制九题答案</button>
         <button id="openMapBtn" type="button" aria-haspopup="dialog" aria-controls="mapModal" class="btn map-button">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 4 5-2 6 2 5-2v14l-5 2-6-2-5 2Zm5-2v14m6-12v14"/></svg>
           帝都潜龙图
@@ -34,6 +35,9 @@
   <div id="answerStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <main class="container">
+    <label id="manualCopy" hidden>请手动复制以下答案
+      <textarea id="answerText" readonly rows="9" spellcheck="false"></textarea>
+    </label>
     <section class="scroll-banner" aria-labelledby="scrollTitle">
       <svg class="scroll-corner start" viewBox="0 0 50 34" aria-hidden="true"><path id="fretCorner" d="M1 30V1h43M7 25V7h20v9H14v-4h7M32 7h14" stroke="currentColor" fill="none" stroke-width="1"/></svg>
       <svg class="scroll-corner end" viewBox="0 0 50 34" aria-hidden="true"><use href="#fretCorner"/></svg>

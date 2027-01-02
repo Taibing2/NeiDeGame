@@ -542,7 +542,7 @@ const PRINTS = (() => {
       <desc>${rows.join(' / ')}。连线 ${path}。● ${lamps}。</desc>
       <rect x="1" y="1" width="176" height="195" rx="3" fill="var(--paper)" stroke="var(--rule)"/>
       <path d="M14 12h150v150H14Z M44 12v150m30-150v150m30-150v150m30-150v150 M14 42h150m-150 30h150m-150 30h150m-150 30h150" fill="none" stroke="var(--edge)"/>
-      <polyline points="${points}" fill="none" stroke="#439985" stroke-opacity=".48" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="${points}" fill="none" stroke="var(--accent)" stroke-opacity=".48" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
       <path d="M41 23l5 4-5 4" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
       <g text-anchor="middle" fill="var(--ink)">${letters}</g>
       <text class="mini-caption" x="89" y="185" text-anchor="middle" font-family="var(--serif)" font-size="15.5" font-weight="700" fill="var(--ink)"><tspan font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK TC, sans-serif" fill="var(--accent)">${dir}</tspan> · ${answer}</text>

@@ -43,7 +43,7 @@ const MOTION = (() => {
     }
     if (card.classList.contains('puzzle-card')) {
 
-      const body = card.querySelector(':scope > :scope > .bench');
+      const body = card.querySelector(':scope > .bench');
       if (body) play(body, [{opacity:.42},{opacity:1}], {duration:280, easing:ease});
     } else ink(card.querySelector('.meta-examples'), 280, 4);
   }
@@ -161,17 +161,21 @@ const MOTION = (() => {
     if (!dialog.open || dialog.classList.contains('is-leaving')) return;
     if (reduced() || !dialog.animate) { done(); return; }
     const opacity = getComputedStyle(dialog).opacity;
-    dialog.style.setProperty('--dim-from',getComputedStyle(dialog,'::backdrop').opacity);
     dialog.classList.add('is-leaving');
     const fading = play(dialog, [{opacity,transform:'none'},{opacity:0, transform:'translateY(4px)'}],
       {duration:138,easing:'ease-in',fill:'forwards'});
+    let finished = false;
     const finish = () => {
-      if (dialog.open && dialog.classList.contains('is-leaving')) done();
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
       dialog.classList.remove('is-leaving');
-      dialog.style.removeProperty('--dim-from');
       fading.cancel();
+      if (dialog.open) done();
     };
-    fading.finished.then(finish,finish);
+    // A suspended animation may never settle its finished promise.
+    const timeout = setTimeout(finish, 250);
+    fading.finished?.then(finish,finish);
   }
 
   return {reduced, ink, page, pressFeedback, land, lift, moveFrame, warn, refit, pen, dismiss};

@@ -98,7 +98,54 @@
   const navButtons = [], pages = new Map();
   const memoryKey = 'twin-paper-v1';
   function remember() {
-    try { sessionStorage.setItem(memoryKey, JSON.stringify([state,bookmarksByVolume])); } catch {}
+    const data = JSON.stringify([state, bookmarksByVolume]);
+    try {
+      localStorage.setItem(memoryKey, data);
+      return 'local';
+    } catch {
+      try {
+        sessionStorage.setItem(memoryKey, data);
+        return 'session';
+      } catch {
+        return 'none';
+      }
+    }
+  }
+  function restore() {
+    const validCell = (pair, n) => Array.isArray(pair) && pair.length === 2 &&
+      pair.every(v => Number.isInteger(v) && v >= 0 && v < n);
+    const validGrid = grid => Array.isArray(grid) && grid.length === 6 &&
+      grid.every(row => Array.isArray(row) && row.length === 6 &&
+        row.every(v => typeof v === 'string' && [...v].every(c => A1_SYMS.includes(c))));
+    for (const store of ['localStorage','sessionStorage']) {
+      let saved;
+      try { saved = JSON.parse(window[store].getItem(memoryKey)); } catch { continue; }
+      if (!Array.isArray(saved) || !saved[0]?.inputs || !saved[0]?.work) continue;
+      const [{inputs, work, marked}, slots] = saved;
+      names.forEach((_, i) => {
+        const key = i === 8 ? 'seal' : i;
+        if (typeof inputs[key] !== 'string') return;
+        state.inputs[key] = inputs[key].slice(0,128);
+        if (state.inputs[key].trim() && marked?.[i]) state.marked[i] = true;
+      });
+      for (const rd of [0,1]) {
+        for (const key of ['a1_grid_', 'a1_notes_']) {
+          if (validGrid(work[key+rd])) state.work[key+rd] = work[key+rd];
+        }
+        const path = work['e1_path_'+rd], cell = work['a1_sel_'+rd], slot = slots?.[rd];
+        if (Array.isArray(path) && path.length <= 18 && path.every(pair => validCell(pair,9))) state.work['e1_path_'+rd] = path;
+        if (validCell(cell,6)) state.work['a1_sel_'+rd] = cell;
+        state.work['a1_pencil_'+rd] = !!work['a1_pencil_'+rd];
+        if (validGrid(slot?.grid) && validGrid(slot?.notes)) bookmarksByVolume[rd] = slot;
+        for (const key of ['specimen-line_', 'expr-clause_']) {
+          if (Number.isInteger(work[key+rd])) state.work[key+rd] = work[key+rd];
+        }
+      }
+      if (store === 'sessionStorage' && remember() === 'local') {
+        try { sessionStorage.removeItem(memoryKey); } catch {}
+      }
+      break;
+    }
   }
   function saveBookmark(rd,grid,notes) {
     bookmarksByVolume[rd] = copy({grid, notes});
@@ -127,12 +174,13 @@
   function display(i) {
     const rd = Number(i>=4 && i<8), kind = i%4, world = rd ? 'night' : 'day';
     document.documentElement.dataset.sky = document.documentElement.dataset.theme = world;
-    $('worldTitle').textContent = rd ? '星' : '火';
+    $('worldTitle').textContent = i === 8 ? '终' : rd ? '星' : '火';
     SVG.orientSkyDial($('scrollScene').querySelector('.sky-dial'), ['南','南',rd ? '東':'北','南'][kind]);
     navButtons.forEach((item,k)=>item.setAttribute('aria-pressed',String(k===i)));
     if (!pages.has(i)) pages.set(i,i===8 ? sealPage() :
       [renderPuzzle1_A1,renderPuzzle2_A4,renderPuzzle3_E1,renderPuzzle4_D4][kind](rd));
     const page = pages.get(i);
+    if (i === 8) updateSeals(page);
     $('workspace').replaceChildren(page);
     $('answerStatus').textContent = names[i];
     MOTION.page(page);
@@ -296,8 +344,10 @@
     const palette = el('div', '', 'sym-btns');
     function drawPalette() {
       const [r,c] = cellSelected(), pencil = !!state.work[modeKey];
-      const values = pencil ? notes[r][c] : grid[r][c];
+      const locked = pencil && !!grid[r][c];
+      const values = locked ? '' : pencil ? notes[r][c] : grid[r][c];
       Array.from(palette.children).forEach((btn,i) => {
+        btn.disabled = locked;
         btn.setAttribute('aria-pressed',String(values.includes(A1_SYMS[i])));
       });
     }
@@ -309,6 +359,7 @@
       btn.onclick = () => {
         const [r, c] = cellSelected();
         if (state.work[modeKey]) {
+          if (grid[r][c]) return;
           const current = notes[r][c];
           notes[r][c] = current.includes(sym) ? current.replace(sym, '') : current + sym;
         } else {
@@ -386,16 +437,23 @@
 
   let openRailMap;
   function initPlates() {
-
-    const chartStops = SVG.snakeExamples.map(({answer}) => [answer]);
     const dialog = $('plateModal'), port = $('platePort'), image = $('plateImage');
     const back = $('plateBack'), forward = $('plateForward'), zoom = $('plateZoom');
     let book = [], page = 0, opener, drag;
+    const selectedStop = () => SVG.snakeExamples[book[page]?.dataset.stop]?.answer;
     const close = () => MOTION.dismiss(dialog, () => dialog.close());
     const reset = () => {
       port.classList.remove('enlarged');
-      zoom.setAttribute('aria-pressed','false');
-      zoom.textContent = '细看';
+      const stop = selectedStop();
+      zoom.textContent = stop ? '看站点' : '细看';
+      zoom.title = stop ? '在帝都潜龙图上看' + stop : '';
+      if (stop) {
+        zoom.removeAttribute('aria-pressed');
+        zoom.setAttribute('aria-haspopup','dialog');
+      } else {
+        zoom.removeAttribute('aria-haspopup');
+        zoom.setAttribute('aria-pressed','false');
+      }
       port.scrollTo(0,0);
     };
     function display(n) {
@@ -411,10 +469,6 @@
       dialog.dataset.format = graphic.classList.contains('snake-mini') ? 'chart' :
         graphic.classList.contains('main-tape') ? 'long' : 'ticket';
       reset();
-      const stop = chartStops[plate.dataset.stop];
-      zoom.title = stop ? '在帝都潜龙图上看' + stop[0] : '';
-      if (stop) {zoom.removeAttribute('aria-pressed');zoom.setAttribute('aria-haspopup','dialog');}
-      else zoom.removeAttribute('aria-haspopup');
       back.disabled = page === 0;
       forward.disabled = page === book.length-1;
       if (direction && !MOTION.reduced()) {
@@ -431,6 +485,8 @@
         const u = point ? (event.clientX-before.left)/before.width : .5;
         const v = point ? (event.clientY-before.top)/before.height : .5;
         port.classList.add('enlarged');
+        zoom.removeAttribute('aria-haspopup');
+        zoom.title = '';
         zoom.setAttribute('aria-pressed','true');
         zoom.textContent = '还原';
         port.scrollTo((port.scrollWidth-port.clientWidth)/2 + (u-.5)*image.clientWidth,
@@ -451,13 +507,18 @@
     back.onclick = () => display(page-1);
     forward.onclick = () => display(page+1);
     zoom.onclick = e => {
-      const stop = chartStops[book[page]?.dataset.stop];
-      if (stop) { openRailMap(zoom,stop); return; }
-      magnify(e);
+      const stop = selectedStop();
+      if (stop && !port.classList.contains('enlarged')) openRailMap(stop);
+      else magnify(e);
     };
     dialog.oncancel = e => { e.preventDefault(); close(); };
     dialog.onclick = e => { if (outsideDialog(dialog,e)) close(); };
     dialog.onkeydown = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey || port.classList.contains('enlarged')) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault(); display(page + (e.key === 'ArrowRight' ? 1 : -1));
@@ -642,13 +703,17 @@
 
     function marker(cls, container) {
       const mark = el('button', '', cls);
+      const key = cls + '_' + rd, index = container.childElementCount;
       mark.type = 'button';
       mark.title = '点按标记，再点取消';
-      mark.setAttribute('aria-pressed','false');
+      mark.setAttribute('aria-pressed', String(state.work[key] === index));
       mark.onclick = () => {
         const prev = container.querySelector('[aria-pressed="true"]');
         prev?.setAttribute('aria-pressed','false');
         mark.setAttribute('aria-pressed',String(prev !== mark));
+        if (prev === mark) delete state.work[key];
+        else state.work[key] = index;
+        remember();
       };
       return mark;
     }
@@ -759,9 +824,8 @@
       state.marked[id]=true;
       navButtons[id].classList.add('written');
       caption().textContent='已记';
-      feedback.textContent='已记于本页';
+      feedback.textContent = {local:'已保存在本机', session:'仅保存在当前标签页', none:'无法保存，请复制答案'}[remember()];
       MOTION.ink(feedback);
-      remember();
     };
     feedback.setAttribute('role','status');
     form.append(label,submit,feedback);
@@ -826,6 +890,13 @@
     for(const ch of text) span.append(ch==='　' ? paperLoss('　',row++) : ch);
     return span;
   }
+  function updateSeals(card) {
+    card.querySelectorAll('.stem-seal small').forEach((label, i) => {
+      const answer = state.inputs[i]?.trim();
+      label.setAttribute('translate', answer ? 'no' : 'yes');
+      label.textContent = answer || '待解';
+    });
+  }
   function sealPage() {
     preparePaper();
     const card=el('article','','card meta-card');
@@ -841,8 +912,8 @@
     for(const [index,name] of REGION_NAMES[0].entries()){
       const seal=el('div','','stem-seal');
       seal.innerHTML=printCorners();
-      seal.append(wornImprint(name,false,index),el('small','已验'));
-      seal.setAttribute('role','img');
+      seal.append(wornImprint(name,false,index), el('small'));
+      seal.setAttribute('role','group');
       seal.setAttribute('aria-label',damagedText(name).replace(/　/g,'〔污损〕'));
       seals.append(seal);
     }
@@ -983,9 +1054,10 @@
 
   function initRoutes() {
     const modal=$('mapModal'), network=$('network'), search=$('search');
-    const focusStop=name=>{
+    const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s'‘’ʼ“”"]/gu,'');
+    const focusStop=(name, exact = true)=>{
       search.value=name;
-      update();
+      update(exact);
       requestAnimationFrame(()=>network.querySelector('mark')?.scrollIntoView({block:'center',inline:'center'}));
     };
     const badge=(n,raw=false)=>{
@@ -1013,47 +1085,67 @@
         b.append(cn,latin);
         b.onclick=()=>focusStop(name);
         row.append(b);panel.append(row);
-        nodes.push({section,row,cn,name,key:(name+' '+latin.textContent).toLowerCase()});
+        nodes.push({section,cn,name,key:normalize(latin.textContent)});
       }
       section.append(panel);network.append(section);
       link.onclick=()=>{
         search.value=''; update();section.scrollIntoView({block:'start'});
       };
     }
-    function update() {
-      const term=search.value.trim().toLowerCase().replaceAll("'",'’');
+    function update(exact = false) {
+      const term = normalize(search.value);
       let total=0;
       for(const section of network.children) section.hidden=Boolean(term);
       for(const {section,cn,key,name} of nodes){
-        const match=!!term&&key.includes(term);
-        cn.replaceChildren(match ? el('mark',name) : name);
+        const match = !!term && (exact ? name === term : name.includes(term) || key.includes(term));
+        if (match !== !!cn.firstElementChild) cn.replaceChildren(match ? el('mark',name) : name);
         if(match){ total++; section.hidden=false; }
       }
       $('count').textContent=term ? (total?'共 '+total+' 处':'未找到车站'):'双圈为换乘站';
       network.scrollTop=0;
     }
-    search.oninput=update;
-    search.onkeydown=e=>{if(e.key==='Enter') focusStop(search.value)};
+    search.oninput=()=>update();
+    search.onkeydown=e=>{
+      if (e.key === 'Enter' && !e.isComposing) focusStop(search.value, Object.hasOwn(ROUTES.labels, normalize(search.value)));
+    };
     const sheet = initSheet(modal);
-    openRailMap=(_,stop)=>{
+    openRailMap=stop=>{
       modal.showModal();
       if (stop || !sheet.visible()) {
         sheet.show(false);
-        focusStop(stop?.[0] || '');
+        focusStop(stop || '');
       } else sheet.show(true);
     };
     $('openMapBtn').onclick=()=>openRailMap();
     $('mapClose').onclick=()=>modal.close();
     modal.onclick=e=>{if(outsideDialog(modal,e)) modal.close();};
   }
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(memoryKey));
-    if (saved) {
-      const [draft,slots]=saved;
-      for (const field of ['inputs','work','marked']) state[field]=draft[field]||{};
-      for (let i=0;i<2;i++) bookmarksByVolume[i]=slots[i] || null;
-    }
-  } catch {}
+  function initCopy() {
+    const button = $('copyAnswers'), manual = $('manualCopy'), text = $('answerText');
+    let timer;
+    button.onclick = async () => {
+      const answers = names.map((_,i) => {
+        const answer = state.inputs[i === 8 ? 'seal' : i]?.trim() || '';
+        return (i + 1) + '. ' + answer;
+      }).join('\n');
+      manual.hidden = true;
+      try {
+        await navigator.clipboard.writeText(answers);
+        button.textContent = '已复制';
+        $('answerStatus').textContent = '已复制';
+        clearTimeout(timer);
+        timer = setTimeout(() => { button.textContent = '复制九题答案'; }, 1800);
+      } catch {
+        text.value = answers;
+        manual.hidden = false;
+        text.focus();
+        text.select();
+      }
+    };
+    text.onblur = () => { manual.hidden = true; };
+  }
+  restore();
+  initCopy();
   $('brandSeal').innerHTML=SVG.renderDeSealLogo();
   $('scrollScene').innerHTML=SVG.renderScrollSceneSvg();
   const unit=$('scrollTitle').querySelector('.world-title-unit');
